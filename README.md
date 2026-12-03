@@ -15,11 +15,14 @@ Wacom's last drivers for these tablets are Intel-only. On Apple Silicon Macs the
 - **Pressure curve:** soft, linear or firm.
 - **Side switch:** assign the upper and lower halves to right click, double click, middle click, left click, or disabled.
 - **Left-handed mode** (tablet rotated 180°) and **jitter smoothing**.
-- **Graphire mouse (puck):** buttons and scroll wheel.
+- **Graphire mouse (puck)** supports adjustable pointer speed from 0.25× to 12×, jitter reduction and a configurable scroll wheel and wheel click. You can leave the puck on the tablet while using another mouse or trackpad. The original ET-0405-U also supports an optional lift-off height for repositioning the mouse.
 - **Graphire4 tablet buttons and wheel:** assign each button to back, forward, undo, redo or a click; the wheel scrolls or zooms.
 - Menu-bar icon, **open at login**, and recovers after sleep and when the tablet is unplugged and plugged back in.
 
-<p align="center"><img src="screenshots/settings.png" width="420" alt="Graphire Tablet settings window"></p>
+<p align="center">
+  <img src="screenshots/general.png" width="320" alt="General settings with an illustration of the connected Wacom Graphire">
+  <img src="screenshots/settings.png" width="320" alt="Mouse settings for the cordless Graphire mouse">
+</p>
 
 ## Requirements
 
@@ -69,12 +72,25 @@ cd graphire-tablet
 
 Click the **pencil icon** in the menu bar:
 
-- **Settings…:** mode, screen, proportions, smoothing, tip feel, pressure curve, side switch, open at login.
+- **Settings…** has three tabs. **General** shows an illustration of the connected tablet, its active tool and tablet-wide settings. An unplugged USB cable appears when no tablet is connected. **Pen** controls screen mapping, pressure and side switches. **Mouse** controls pointer speed, jitter reduction, the cordless mouse wheel and lift-off height. Mouse speed also applies when the pen uses relative mode.
+- Hover over an ⓘ beside a setting for a quick explanation, or click it to keep the tip open while you read.
 - **Open at Login:** on by default after first launch.
 - The menu warns you if the Wacom driver is still running.
 - Opening the app again (Finder, Spotlight or Launchpad) also opens Settings.
 
 Hover the pen to move the pointer, and touch the tablet to click. Pressure is sent only while the tip is down.
+
+In **Mouse → Scroll wheel**, choose **1–10 lines per notch** and optionally reverse the direction. The default is one line per notch. The app you scroll determines the size of a line. **Wheel click** defaults to Middle Click. You can also choose Left Click, Right Click, Double Click or Disabled. The wheel still scrolls with its click disabled.
+
+In **Mouse → Tracking**, lower **Jitter reduction** if fine movements feel sluggish. Raise it if the pointer drifts while the puck is still. The scale runs from Off to 8 and defaults to 3. To measure your puck, choose **Calibrate… → Start**, then let go of it. After two seconds, the driver samples four seconds of resting movement and sets the lowest level that covers the measured jitter. You can adjust the level afterward.
+
+### Adjust mouse lift-off on the ET-0405-U
+
+1. In **Settings → Mouse**, enable **Stop tracking when lifted** and rest the cordless mouse flat on the tablet.
+2. Select **Calibrate**. Keep the mouse flat and sweep the whole tablet during the 10-second countdown, including the edges and corners. You can cancel and start again.
+3. Calibration sets **Lift-off height** one step above the highest relative reading from the sweep. Try lifting the mouse, moving it sideways and setting it down. Lower the slider to stop tracking sooner, or raise it if normal movement stops tracking.
+
+**Height above tablet** shows the current reading on the same relative scale, with zero at the calibrated resting position. Select **Recalibrate** to repeat the sweep. Lift-off is disabled by default.
 
 ## Disabling the Wacom driver
 

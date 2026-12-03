@@ -55,6 +55,7 @@ enum PadWheelAction: String, CaseIterable, Identifiable {
 final class Settings: ObservableObject {
     static let shared = Settings()
     static let allDisplays = "all"
+    static let mouseScrollLineRange = 1...10
     private let d = UserDefaults.standard
 
     @Published var mode: TrackingMode { didSet { d.set(mode.rawValue, forKey: "mode") } }
@@ -70,6 +71,17 @@ final class Settings: ObservableObject {
     @Published var upperButton: ButtonAction { didSet { d.set(upperButton.rawValue, forKey: "upperButton") } }
     /// Speed multiplier for mouse mode and the Graphire mouse.
     @Published var mouseSpeed: Double { didSet { d.set(mouseSpeed, forKey: "mouseSpeed") } }
+    @Published var mouseJitterThreshold: Int { didSet { d.set(mouseJitterThreshold, forKey: "mouseJitterThreshold") } }
+    @Published var mouseScrollLines: Int { didSet { d.set(mouseScrollLines, forKey: "mouseScrollLines") } }
+    @Published var mouseScrollReversed: Bool { didSet { d.set(mouseScrollReversed, forKey: "mouseScrollReversed") } }
+    @Published var mouseWheelButton: ButtonAction { didSet { d.set(mouseWheelButton.rawValue, forKey: "mouseWheelButton") } }
+    @Published var mouseLiftOffEnabled: Bool { didSet { d.set(mouseLiftOffEnabled, forKey: "mouseLiftOffEnabled") } }
+    /// Distance from the resting reading, in sensor counts.
+    @Published var mouseLiftOffHeight: Double { didSet { d.set(mouseLiftOffHeight, forKey: "mouseLiftOffHeight") } }
+    /// Reference reading with the puck resting on the tablet.
+    @Published var mouseRestingDistance: Int? { didSet { d.set(mouseRestingDistance, forKey: "mouseRestingDistance") } }
+    /// Highest relative reading observed during the most recent completed surface sweep.
+    @Published var mouseSurfacePeak: Int? { didSet { d.set(mouseSurfacePeak, forKey: "mouseSurfacePeak") } }
     /// 0 = raw, up to 0.8 = heavy smoothing of pen jitter.
     @Published var smoothing: Double { didSet { d.set(smoothing, forKey: "smoothing") } }
     @Published var padBackButton: PadAction { didSet { d.set(padBackButton.rawValue, forKey: "padBackButton") } }
@@ -86,6 +98,12 @@ final class Settings: ObservableObject {
             "lowerButton": ButtonAction.rightClick.rawValue,
             "upperButton": ButtonAction.doubleClick.rawValue,
             "mouseSpeed": 1.0,
+            "mouseJitterThreshold": PuckMotion.defaultJitterLevel,
+            "mouseScrollLines": 1,
+            "mouseScrollReversed": false,
+            "mouseWheelButton": ButtonAction.middleClick.rawValue,
+            "mouseLiftOffEnabled": false,
+            "mouseLiftOffHeight": 6.0,
             "smoothing": 0.25,
         ])
         mode = TrackingMode(rawValue: d.string(forKey: "mode") ?? "") ?? .pen
@@ -98,6 +116,20 @@ final class Settings: ObservableObject {
         lowerButton = ButtonAction(rawValue: d.string(forKey: "lowerButton") ?? "") ?? .rightClick
         upperButton = ButtonAction(rawValue: d.string(forKey: "upperButton") ?? "") ?? .doubleClick
         mouseSpeed = d.double(forKey: "mouseSpeed")
+        let jitter = d.integer(forKey: "mouseJitterThreshold")
+        mouseJitterThreshold = min(PuckMotion.jitterLevels.upperBound, max(PuckMotion.jitterLevels.lowerBound, jitter))
+        let lines = d.integer(forKey: "mouseScrollLines")
+        mouseScrollLines = min(Self.mouseScrollLineRange.upperBound, max(Self.mouseScrollLineRange.lowerBound, lines))
+        mouseScrollReversed = d.bool(forKey: "mouseScrollReversed")
+        mouseWheelButton = ButtonAction(rawValue: d.string(forKey: "mouseWheelButton") ?? "") ?? .middleClick
+        mouseLiftOffEnabled = d.bool(forKey: "mouseLiftOffEnabled")
+        mouseLiftOffHeight = min(63, max(1, d.double(forKey: "mouseLiftOffHeight")))
+        mouseRestingDistance = (d.object(forKey: "mouseRestingDistance") as? Int).flatMap {
+            (0...63).contains($0) ? $0 : nil
+        }
+        mouseSurfacePeak = (d.object(forKey: "mouseSurfacePeak") as? Int).flatMap {
+            (0..<63).contains($0) ? $0 : nil
+        }
         smoothing = d.double(forKey: "smoothing")
         padBackButton = PadAction(rawValue: d.string(forKey: "padBackButton") ?? "") ?? .back
         padForwardButton = PadAction(rawValue: d.string(forKey: "padForwardButton") ?? "") ?? .forward
@@ -115,6 +147,14 @@ final class Settings: ObservableObject {
         lowerButton = .rightClick
         upperButton = .doubleClick
         mouseSpeed = 1.0
+        mouseJitterThreshold = PuckMotion.defaultJitterLevel
+        mouseScrollLines = 1
+        mouseScrollReversed = false
+        mouseWheelButton = .middleClick
+        mouseLiftOffEnabled = false
+        mouseLiftOffHeight = 6
+        mouseRestingDistance = nil
+        mouseSurfacePeak = nil
         smoothing = 0.25
         padBackButton = .back
         padForwardButton = .forward

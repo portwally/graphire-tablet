@@ -108,15 +108,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func toggleLogin() { LoginItem.set(!LoginItem.isEnabled) }
 
     @objc func showSettings() {
-        if settingsWindow == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
+        let window: NSWindow
+        if let existing = settingsWindow {
+            window = existing
+        } else {
+            window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
             window.title = "Graphire Tablet"
             window.styleMask = [.titled, .closable, .miniaturizable]
             window.isReleasedWhenClosed = false
+        }
+
+        var size = SettingsView.preferredSize
+        if let screen = window.screen ?? NSScreen.main {
+            let titleHeight = window.frame.height - window.contentRect(forFrameRect: window.frame).height
+            size.height = min(size.height, screen.visibleFrame.height - titleHeight)
+        }
+        window.setContentSize(size)
+        if settingsWindow == nil {
             window.center()
             settingsWindow = window
         }
         NSApp.activate(ignoringOtherApps: true)
-        settingsWindow?.makeKeyAndOrderFront(nil)
+        window.makeKeyAndOrderFront(nil)
     }
 }
